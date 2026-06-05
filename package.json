@@ -1,0 +1,57 @@
+{
+  "name": "ai-vision-skill",
+  "version": "1.0.1",
+  "description": "通用 AI 视觉识别技能包 - 支持多种 AI 提供商，可轻松集成到 Claude Code",
+  "main": "vision.js",
+  "scripts": {
+    "test": "node test-vision.js",
+    "setup": "bash setup.sh || setup.bat",
+    "start": "node vision.js"
+  },
+  "keywords": [
+    "ai",
+    "vision",
+    "image-recognition",
+    "ocr",
+    "claude-code",
+    "skill",
+    "openai",
+    "anthropic",
+    "google",
+    "gemini",
+    "mimo",
+    "xiaomi"
+  ],
+  "author": "wuhua2026",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wuhua2026/ai-vision-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wuhua2026/ai-vision-skill/issues"
+  },
+  "homepage": "https://github.com/wuhua2026/ai-vision-skill#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "files": [
+    "vision.js",
+    "hooks/",
+    "configs/example.json",
+    "skills/",
+    "CLAUDE.md",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ]
+}
