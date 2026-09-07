@@ -1,0 +1,5 @@
+# 将占位 git 身份映射回仓库所有者
+# 原提交 author/committer: User <user@example.com>（贡献者图表显示为 superman32432432）
+# 说明：.mailmap 只影响 git log / GitHub 贡献者图表的显示，不改写历史提交的元数据
+wuhua2026 <272885414+wuhua2026@users.noreply.github.com> User <user@example.com>
+wuhua2026 <272885414+wuhua2026@users.noreply.github.com> <user@example.com>
