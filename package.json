@@ -33,7 +33,7 @@
   },
   "homepage": "https://github.com/wuhua2026/ai-vision-skill#readme",
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=18"
   },
   "os": [
     "darwin",
@@ -46,12 +46,17 @@
   ],
   "files": [
     "vision.js",
-    "hooks/",
-    "configs/example.json",
     "skills/",
-    "CLAUDE.md",
+    "configs/",
+    "hooks/",
     "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
-  ]
+    "QUICKSTART.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "ai-vision-skill": "vision.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }
