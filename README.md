@@ -1,3 +1,4 @@
+[![CI](https://github.com/wuhua2026/ai-vision-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/wuhua2026/ai-vision-skill/actions/workflows/ci.yml)
 # AI 视觉识别技能包
 
 一个通用的 AI 视觉识别技能包，支持多种 AI 提供商，可轻松集成到 Claude Code 中。
