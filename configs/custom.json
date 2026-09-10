@@ -1,0 +1,8 @@
+{
+  "provider": "custom",
+  "apiKey": "your-api-key-here",
+  "endpoint": "https://your-provider.example.com/v1/chat/completions",
+  "model": "your-model-name",
+  "maxTokens": 4096,
+  "timeout": 60000
+}

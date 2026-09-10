@@ -125,7 +125,7 @@ test('hooks 文件存在', () => {
 
 // 测试 9: 配置文件格式
 test('配置文件格式正确', () => {
-  const configs = ['configs/example.json'];
+  const configs = ['configs/example.json', 'configs/openai.json', 'configs/anthropic.json', 'configs/custom.json'];
   for (const config of configs) {
     if (!fs.existsSync(config)) {
       throw new Error(`${config} 不存在`);
@@ -135,6 +135,77 @@ test('配置文件格式正确', () => {
     if (!parsed.provider || !parsed.model) {
       throw new Error(`${config} 格式不正确`);
     }
+  }
+});
+
+// 测试 10: 导出 validateEndpoint
+test('导出 validateEndpoint', () => {
+  const v = require('./vision.js');
+  if (typeof v.validateEndpoint !== 'function') {
+    throw new Error('缺少导出: validateEndpoint');
+  }
+});
+
+// 测试 11: 拒绝内网地址（防 SSRF）
+test('validateEndpoint 拒绝内网地址', () => {
+  const { validateEndpoint } = require('./vision.js');
+  const privateUrls = [
+    'http://169.254.169.254/latest/meta-data',  // 云元数据端点
+    'http://10.0.0.1/v1',
+    'http://127.0.0.1:8080/v1',
+    'http://192.168.1.1/v1',
+    'http://172.16.0.1/v1',
+    'http://localhost:11434/v1',
+    'http://my-service.internal/v1',
+    'http://[::1]:8080/v1',
+  ];
+  for (const url of privateUrls) {
+    let rejected = false;
+    try {
+      validateEndpoint(url);
+    } catch (e) {
+      rejected = true;
+      if (!e.message.includes('内网')) {
+        throw new Error(`${url} 的错误信息未提及内网: ${e.message}`);
+      }
+    }
+    if (!rejected) {
+      throw new Error(`未拒绝内网地址: ${url}`);
+    }
+  }
+});
+
+// 测试 12: 放行公网地址
+test('validateEndpoint 放行公网地址', () => {
+  const { validateEndpoint } = require('./vision.js');
+  validateEndpoint('https://api.openai.com/v1/chat/completions');
+  validateEndpoint('https://api.anthropic.com/v1/messages');
+  validateEndpoint('https://generativelanguage.googleapis.com/v1beta/models');
+});
+
+// 测试 13: 显式放行内网的环境变量开关
+test('AI_VISION_ALLOW_PRIVATE=1 放行内网地址', () => {
+  process.env.AI_VISION_ALLOW_PRIVATE = '1';
+  try {
+    const { validateEndpoint } = require('./vision.js');
+    validateEndpoint('http://127.0.0.1:8080/v1');
+    validateEndpoint('http://169.254.169.254/latest');
+  } finally {
+    delete process.env.AI_VISION_ALLOW_PRIVATE;
+  }
+});
+
+// 测试 14: 无效 URL 仍报错
+test('validateEndpoint 拒绝无效 URL', () => {
+  const { validateEndpoint } = require('./vision.js');
+  let rejected = false;
+  try {
+    validateEndpoint('not-a-valid-url');
+  } catch (e) {
+    rejected = true;
+  }
+  if (!rejected) {
+    throw new Error('未拒绝无效 URL');
   }
 });
 

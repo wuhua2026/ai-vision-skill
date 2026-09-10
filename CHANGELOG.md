@@ -5,6 +5,20 @@ All notable changes to the AI 视觉识别技能包 will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-09-10
+
+### Security
+- `validateEndpoint` 新增内网地址拦截（防 SSRF）：拒绝回环、私网段（10/172.16-31/192.168）、链路本地（含云元数据端点 169.254.169.254）、`localhost` / `*.internal` / `*.local` 及 IPv6 本地地址
+- 本地网关等合法场景可通过环境变量 `AI_VISION_ALLOW_PRIVATE=1` 显式放行
+- `validateEndpoint` 加入 `module.exports`，便于测试与集成方校验端点
+
+### Added
+- 补齐 README 引用的配置模板：`configs/openai.json`、`configs/anthropic.json`、`configs/custom.json`
+- 新增 5 个测试用例：内网拦截、公网放行、环境变量开关、无效 URL、导出检查（14/14）
+
+### Fixed
+- `package.json` 版本号与 Release 同步（1.0.1 → 1.0.2）
+
 ## [1.0.1] - 2026-06-05
 
 ### Security Fixes

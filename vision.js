@@ -329,6 +329,50 @@ function validateImageFile(filePath) {
 }
 
 /**
+ * 判断主机名是否指向私有/内网地址
+ * @param {string} host - URL 的 hostname（已转小写）
+ * @returns {boolean} 是否为内网地址
+ */
+function isPrivateHost(host) {
+  // 本机与内网保留域名
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  ) {
+    return true;
+  }
+
+  // IPv6 字面量：回环、唯一本地地址（fc00::/7）、链路本地（fe80::/10）
+  // URL hostname 对 IPv6 返回带方括号的形式（如 [::1]），需先去除
+  if (host.includes(":")) {
+    const h = host.replace(/^\[|\]$/g, "");
+    return (
+      h === "::1" ||
+      h === "::" ||
+      h.startsWith("fc") ||
+      h.startsWith("fd") ||
+      h.startsWith("fe8") ||
+      h.startsWith("fe9") ||
+      h.startsWith("fea") ||
+      h.startsWith("feb")
+    );
+  }
+
+  // IPv4 字面量：回环 / 私网段 / 链路本地 / 未指定地址
+  const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (m) {
+    const [a, b] = [parseInt(m[1], 10), parseInt(m[2], 10)];
+    if (a === 127 || a === 10 || a === 0) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 169 && b === 254) return true;
+  }
+  return false;
+}
+
+/**
  * 验证端点 URL
  * @param {string} url - URL 字符串
  * @throws {Error} 不安全或无效的 URL
@@ -336,14 +380,25 @@ function validateImageFile(filePath) {
 function validateEndpoint(url) {
   if (!url) return;
 
+  let parsed;
   try {
-    const parsed = new URL(url);
-    if (parsed.protocol === "http:") {
-      console.warn(`⚠️  警告: 使用 HTTP 明文传输，API Key 和图片数据可能被窃听`);
-      console.warn(`   建议使用 HTTPS: ${url.replace("http://", "https://")}`);
-    }
+    parsed = new URL(url);
   } catch (e) {
     throw new Error(`无效的端点 URL: ${url}`);
+  }
+
+  if (parsed.protocol === "http:") {
+    console.warn(`⚠️  警告: 使用 HTTP 明文传输，API Key 和图片数据可能被窃听`);
+    console.warn(`   建议使用 HTTPS: ${url.replace("http://", "https://")}`);
+  }
+
+  // 拦截指向内网的请求（如云元数据端点 169.254.169.254）。
+  // 本地网关等场景可通过环境变量 AI_VISION_ALLOW_PRIVATE=1 显式放行。
+  const host = parsed.hostname.toLowerCase();
+  if (isPrivateHost(host) && process.env.AI_VISION_ALLOW_PRIVATE !== "1") {
+    throw new Error(
+      `拒绝请求内网地址: ${host}（防止 SSRF；如确需本地网关，请设置环境变量 AI_VISION_ALLOW_PRIVATE=1）`
+    );
   }
 }
 
@@ -667,6 +722,7 @@ module.exports = {
   mergeConfig,
   validateConfig,
   validateImageFile,
+  validateEndpoint,
   getMimeType,
 };
 

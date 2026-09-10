@@ -1,0 +1,8 @@
+{
+  "provider": "anthropic",
+  "apiKey": "sk-ant-your-api-key-here",
+  "endpoint": "https://api.anthropic.com/v1/messages",
+  "model": "claude-3-5-sonnet-20241022",
+  "maxTokens": 4096,
+  "timeout": 60000
+}
